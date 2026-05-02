@@ -6,6 +6,8 @@ export const config = {
 	runtime: "edge",
 };
 
+const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+
 export default async function incr(req: NextRequest): Promise<NextResponse> {
 	if (req.method !== "POST") {
 		return new NextResponse("use POST", { status: 405 });
@@ -14,14 +16,20 @@ export default async function incr(req: NextRequest): Promise<NextResponse> {
 		return new NextResponse("must be json", { status: 400 });
 	}
 
-	const body = await req.json();
-	let slug: string | undefined = undefined;
-	if ("slug" in body) {
-		slug = body.slug;
+	let body: unknown;
+	try {
+		body = await req.json();
+	} catch {
+		return new NextResponse("Invalid JSON", { status: 400 });
 	}
-	if (!slug) {
-		return new NextResponse("Slug not found", { status: 400 });
+	if (typeof body !== "object" || body === null) {
+		return new NextResponse("Invalid body", { status: 400 });
 	}
+	const slug = (body as { slug?: unknown }).slug;
+	if (typeof slug !== "string" || !SLUG_PATTERN.test(slug)) {
+		return new NextResponse("Invalid slug", { status: 400 });
+	}
+
 	const ip = req.ip;
 	if (ip) {
 		// Hash the IP in order to not store it directly in your db.
@@ -39,7 +47,7 @@ export default async function incr(req: NextRequest): Promise<NextResponse> {
 			ex: 24 * 60 * 60,
 		});
 		if (!isNew) {
-			new NextResponse(null, { status: 202 });
+			return new NextResponse(null, { status: 202 });
 		}
 	}
 	await redis.incr(["pageviews", "projects", slug].join(":"));
