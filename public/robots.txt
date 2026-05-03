@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://glue-it-and-screw-it.com/sitemap-index.xml

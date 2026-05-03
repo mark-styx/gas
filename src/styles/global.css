@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/source-serif-4/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@theme {
+  --color-paper: #f5efe4;
+  --color-paper-soft: #ede5d4;
+  --color-paper-deep: #e3d7bd;
+  --color-walnut: #2a1f17;
+  --color-walnut-soft: #3a2c20;
+  --color-graphite: #4a4036;
+  --color-graphite-soft: #6b5e4f;
+  --color-rule: #d4c9b5;
+  --color-ember: #c2410c;
+  --color-ember-soft: #ea580c;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-walnut);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+}
+
+/* Subtle graph-paper backdrop, only inside .graph blocks */
+.graph {
+  background-image:
+    linear-gradient(to right, rgba(74, 64, 54, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(74, 64, 54, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Long-form prose */
+.prose-shop {
+  font-family: var(--font-serif);
+  color: var(--color-walnut);
+  max-width: 68ch;
+}
+.prose-shop h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  margin: 2.4rem 0 0.8rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-rule);
+  color: var(--color-walnut);
+}
+.prose-shop h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.2rem;
+  margin: 1.8rem 0 0.6rem;
+  color: var(--color-walnut);
+}
+.prose-shop p { margin: 0.9rem 0; }
+.prose-shop a {
+  color: var(--color-ember);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+.prose-shop a:hover { color: var(--color-ember-soft); }
+.prose-shop ul, .prose-shop ol {
+  margin: 0.8rem 0 0.8rem 1.4rem;
+}
+.prose-shop ul { list-style: disc; }
+.prose-shop ol { list-style: decimal; }
+.prose-shop li { margin: 0.3rem 0; }
+.prose-shop li::marker { color: var(--color-graphite-soft); }
+.prose-shop img {
+  margin: 1.4rem auto;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background: white;
+  max-width: 100%;
+  height: auto;
+}
+.prose-shop figure { margin: 1.6rem 0; }
+.prose-shop figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-graphite-soft);
+  text-align: center;
+  margin-top: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.prose-shop blockquote {
+  border-left: 3px solid var(--color-ember);
+  padding-left: 1rem;
+  margin: 1.2rem 0;
+  color: var(--color-graphite);
+  font-style: italic;
+}
+.prose-shop code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--color-paper-soft);
+  padding: 0.1em 0.35em;
+  border-radius: 2px;
+}
+.prose-shop pre {
+  margin: 1.2rem 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+}
+.prose-shop pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.85em;
+}
+.prose-shop hr {
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+  margin: 2rem 0;
+}
+
+/* Selection */
+::selection {
+  background: var(--color-ember);
+  color: var(--color-paper);
+}

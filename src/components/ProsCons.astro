@@ -1,0 +1,22 @@
+---
+interface Props {
+  pros: string[];
+  cons: string[];
+}
+const { pros, cons } = Astro.props;
+---
+
+<div class="grid sm:grid-cols-2 gap-4 my-6">
+  <div class="border border-rule rounded-sm bg-paper-soft p-4">
+    <div class="font-mono text-[0.7rem] uppercase tracking-[0.15em] text-ember mb-2">Pros</div>
+    <ul class="space-y-1.5 font-serif text-[0.95rem] text-walnut">
+      {pros.map(p => <li class="flex gap-2"><span class="text-ember">+</span><span>{p}</span></li>)}
+    </ul>
+  </div>
+  <div class="border border-rule rounded-sm bg-paper-soft p-4">
+    <div class="font-mono text-[0.7rem] uppercase tracking-[0.15em] text-graphite mb-2">Cons</div>
+    <ul class="space-y-1.5 font-serif text-[0.95rem] text-walnut">
+      {cons.map(c => <li class="flex gap-2"><span class="text-graphite-soft">−</span><span>{c}</span></li>)}
+    </ul>
+  </div>
+</div>

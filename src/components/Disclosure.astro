@@ -1,0 +1,13 @@
+---
+const { compact = false } = Astro.props;
+---
+
+<div class:list={[
+  "border-l-2 border-ember bg-paper-soft px-4 py-2 font-sans text-graphite",
+  compact ? "text-xs my-3" : "text-sm my-5",
+]}>
+  <strong class="text-walnut">FTC disclosure:</strong>
+  Some links on this page are affiliate links. We may earn a commission on
+  purchases at no additional cost to you. Reviews are written first, then
+  affiliate links are added — payment never influences a verdict.
+</div>

@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "~/layouts/Base.astro";
+import TitleBlock from "~/components/TitleBlock.astro";
+import AffiliateLink from "~/components/AffiliateLink.astro";
+import Disclosure from "~/components/Disclosure.astro";
+
+export async function getStaticPaths() {
+  const items = await getCollection("projects", ({ data }) => !data.draft);
+  const sorted = items.sort((a, b) => +a.data.date - +b.data.date);
+  return sorted.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, prjId: `PRJ-${String(i + 1).padStart(3, "0")}` },
+  }));
+}
+
+const { entry, prjId } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+
+const ldJson = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: data.title,
+  description: data.description,
+  datePublished: data.date.toISOString(),
+  ...(data.hero && { image: new URL(data.hero, Astro.site).toString() }),
+  ...(data.timeHours && { totalTime: `PT${data.timeHours}H` }),
+  ...(data.estCost && {
+    estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: data.estCost },
+  }),
+};
+---
+
+<Base title={data.title} description={data.description} type="article" image={data.hero}>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ldJson)} />
+  </Fragment>
+
+  <article class="max-w-5xl mx-auto px-5 py-10">
+    <a href="/projects" class="font-mono text-[0.7rem] uppercase tracking-[0.15em] text-graphite-soft hover:text-ember">← Projects index</a>
+    {data.hero && (
+      <figure class="mt-5">
+        <img src={data.hero} alt={data.heroAlt ?? data.title}
+             class="w-full max-h-[480px] object-cover border border-rule rounded-sm bg-paper-soft" />
+      </figure>
+    )}
+    <TitleBlock
+      title={data.title}
+      id={prjId}
+      date={data.date}
+      difficulty={data.difficulty}
+      timeHours={data.timeHours}
+      estCost={data.estCost}
+      toolsCount={data.toolsCount}
+      plan={data.plan}
+    />
+    <p class="font-serif text-lg text-graphite leading-relaxed mt-4 max-w-[68ch]">{data.description}</p>
+    <div class="prose-shop mt-8">
+      <Content components={{ AffiliateLink, Disclosure }} />
+    </div>
+    <Disclosure />
+  </article>
+</Base>

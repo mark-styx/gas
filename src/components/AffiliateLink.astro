@@ -1,0 +1,19 @@
+---
+import { affiliateUrl, productName } from "~/data/affiliates";
+
+interface Props {
+  asin: string;
+  label?: string;
+}
+
+const { asin, label } = Astro.props;
+const href = affiliateUrl(asin);
+const text = label ?? productName(asin);
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer sponsored"
+  class="text-ember underline underline-offset-2 hover:text-ember-soft"
+>{text}</a>

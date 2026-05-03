@@ -1,0 +1,82 @@
+---
+import { affiliateUrl } from "~/data/affiliates";
+
+interface Props {
+  title: string;
+  id: string;
+  brand: string;
+  product: string;
+  asin: string;
+  rating: number;
+  priceTier: "$" | "$$" | "$$$" | "$$$$";
+  category?: string;
+  lastChecked?: Date;
+}
+
+const {
+  title,
+  id,
+  brand,
+  product,
+  asin,
+  rating,
+  priceTier,
+  category,
+  lastChecked,
+} = Astro.props;
+
+const buyUrl = affiliateUrl(asin);
+const stars = "★★★★★".slice(0, Math.round(rating)) + "☆☆☆☆☆".slice(Math.round(rating), 5);
+const fmtChecked = lastChecked ? lastChecked.toISOString().slice(0, 10) : null;
+---
+
+<aside class="border border-walnut/80 rounded-sm bg-paper graph my-6">
+  <header class="flex items-baseline justify-between gap-4 px-4 sm:px-5 py-3 border-b border-walnut/80 bg-paper-soft">
+    <div>
+      <h1 class="font-sans font-semibold tracking-tight text-walnut text-xl sm:text-2xl leading-tight">
+        {title}
+      </h1>
+      <div class="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-graphite-soft mt-1">
+        {brand} · {product}
+      </div>
+    </div>
+    <span class="font-mono text-[0.7rem] uppercase tracking-[0.15em] text-graphite-soft whitespace-nowrap">
+      {id}
+    </span>
+  </header>
+  <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-2 px-4 sm:px-5 py-3 font-mono text-[0.78rem]">
+    <div class="flex items-baseline gap-2">
+      <dt class="uppercase tracking-[0.12em] text-graphite-soft">Rating</dt>
+      <dd class="text-ember font-medium tracking-[0.1em]" aria-label={`${rating} out of 5`}>{stars}</dd>
+    </div>
+    <div class="flex items-baseline gap-2">
+      <dt class="uppercase tracking-[0.12em] text-graphite-soft">Price</dt>
+      <dd class="text-walnut font-medium">{priceTier}</dd>
+    </div>
+    {category && (
+      <div class="flex items-baseline gap-2">
+        <dt class="uppercase tracking-[0.12em] text-graphite-soft">Category</dt>
+        <dd class="text-walnut font-medium">{category}</dd>
+      </div>
+    )}
+    {fmtChecked && (
+      <div class="flex items-baseline gap-2">
+        <dt class="uppercase tracking-[0.12em] text-graphite-soft">Checked</dt>
+        <dd class="text-walnut font-medium">{fmtChecked}</dd>
+      </div>
+    )}
+  </dl>
+  <div class="px-4 sm:px-5 py-3 border-t border-walnut/20 flex flex-wrap items-center justify-between gap-3">
+    <p class="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-graphite-soft">
+      Affiliate link · disclosed below
+    </p>
+    <a
+      href={buyUrl}
+      target="_blank"
+      rel="noopener noreferrer sponsored"
+      class="font-sans font-medium text-sm bg-walnut text-paper px-4 py-2 rounded-sm hover:bg-ember transition-colors"
+    >
+      Check price on Amazon →
+    </a>
+  </div>
+</aside>

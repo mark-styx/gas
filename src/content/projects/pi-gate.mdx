@@ -1,0 +1,145 @@
+---
+title: "Raspberry Pi Garage Door Opener"
+description: "Replacing a 50-year-old garage door opener with a Raspberry Pi, two relays, and a couple of magnetic sensors."
+date: "2023-04-01"
+hero: "/images/pi-gate/pigate.png"
+heroAlt: "Pi-Gate hero"
+difficulty: 7
+timeHours: 12
+estCost: 120
+toolsCount: 6
+plan: "/plans/pigate.pdf"
+tags: ["electronics", "raspberry-pi", "garage", "iot"]
+draft: false
+---
+import AffiliateLink from "~/components/AffiliateLink.astro";
+
+## Background
+
+I have a 50+ year old garage door at my house. It's worked well enough for a long time, but
+age was catching up with it. The first issue was the door not fully closing or opening — a
+quick look found the belt withering away. I replaced it and added some rubber to the back
+of the tensioner washer for more friction. Held up for a few months.
+
+Then I walked past the garage and heard a low hum. The motor was running, trying to close
+an already closed door. Hot to the touch by the time I unplugged it.
+
+After cooling, the switch worked but the motor wouldn't run. Tracing wires, I found a large
+capacitor feeding into the motor. Internet searches and a multimeter confirmed it was the
+culprit. I found an exact GE factory replacement (impressive for the unit's age) and the
+motor was running again — except it wouldn't *stop*. I could change direction, but the
+motor wouldn't kill on its own. Clearly the underlying issue.
+
+I tore the unit apart, plugged it in, and watched it work.
+
+## How it Works
+
+The unit has a transformer, a start capacitor, the motor, a relay, three stop switches, and
+a light socket.
+
+The transformer powers the relay, which switches motor direction. The motor turns a belt,
+which turns a large screw on a gear, which turns a chain inside the unit. (The door itself
+is counterweighted with actual bricks in the top of the unit. Glorious.)
+
+The screw turned by the motor belt has a plastic nut with a slot holding a pin. Belt rotation
+moves the nut along the screw, and the pin rides a slot in the face plate until it physically
+trips one of the two stop switches. Those switches kill power to the motor and to the door
+light. Genuinely cool design.
+
+The plastic nut on mine wasn't securing the pin. The pin would loosen and eventually fall
+out, which is what burned the original capacitor. I tried fixing the plastic gear, then
+replacing it. No luck.
+
+Next I tried NC/NO door sensors. Made sense in theory — align them so the door stops when
+fully open or closed. The sensors I found weren't rated for the voltage and burned out
+after a few cycles. Back to square one.
+
+After a lot of looking, I came to the conclusion that any switch I could buy was just going
+to be a knockoff of the mechanism that already failed.
+
+Then it clicked: use the magnetic sensors *correctly*. Don't switch high voltage with them —
+let a microcontroller read the position and trigger relays.
+
+## Raspberry Pi
+
+A Pi is a low-cost microcontroller for IoT-ish work. Replace the door controller logic with
+software. The Pi watches the magnetic sensors for door position, runs the open/close logic,
+and can also expose a small API to trigger from a phone. The momentary switches that
+control garage doors work essentially the same way as NO magnetic switches.
+
+The Pi can also watch an optical sensor for obstructions and stop the door — a feature this
+50+ year old door doesn't have.
+
+No moving pins required.
+
+## Assembly
+
+- <AffiliateLink asin="B0B3M2HKN6" label="Raspberry Pi 4 starter kit" /> — a Pi 3 also works; you could even gang 3 Picos.
+- 2 × <AffiliateLink asin="B0B8H42YQ5" label="high-voltage relays" />
+- <AffiliateLink asin="B07GD2BWPY" label="ribbon / jumper wires" />
+- <AffiliateLink asin="B00002N5LO" label="soldering iron" /> (optional)
+- <AffiliateLink asin="B018MGMFDI" label="WAGO lever-nut connectors" /> (optional)
+- 2 × <AffiliateLink asin="B0735BP1K4" label="NC/NO magnetic switches" /> (optional)
+- <AffiliateLink asin="B082PFXVYX" label="optical proximity sensor" /> (optional)
+- <AffiliateLink asin="B07ZMGW3QJ" label="rain sensor" /> (optional)
+
+Mount the Pi on a 2'×2' scrap board with the GPIO pins facing inward. Mount the relays beside
+it with the controller blocks facing the Pi.
+
+If you make your own ribbon wires, plan the pin assignments first — and write them down.
+Honestly, just buy the premade ones.
+
+Each relay needs a GND pin and two GPIO pins (one to trigger one direction, one for the
+other). For two relays, that's 4 GPIOs and 2 GNDs. Each switch/sensor needs one GND and one
+GPIO.
+
+Wire every pin you might ever want before you mount the unit, even if you're adding the
+sensor later.
+
+<img alt="Wiring schematic" src="/images/pi-gate/wiring-schematic.png" />
+
+## Logic
+
+The logic isn't complex, but it's iterative. Plan for that.
+
+There are three main processes (plus one per sensor): a door controller, an HTTP API, and a
+button watcher.
+
+Each one is standalone with a mock so you can test without firing relays.
+
+**Button watcher.** Endless loop, only job is reading the door switches and posting to the
+API. Mock prints to console.
+
+**API.** Two endpoints: `GET /gate/status` and `POST /gate/activate`. All comms route
+through the API. The button watcher hits the API which sends commands to the door controller
+via Redis. The API debounces — the watcher loops 8×/sec (configurable), so a single human
+press could log 8× in a second, and we don't want to fire the relay 8 times. The setup means
+you can refactor any of this without touching the equipment, which is the whole point.
+
+**Door controller.** Watches a message queue and triggers relays. Activation: send OPEN to
+both relays (clear conflicting state), CLOSE to the target relay, wait, OPEN to both again.
+
+<img alt="Service flow" src="/images/pi-gate/service-flow.png" />
+
+That's it. I have a garage door I can trigger from anywhere on the WiFi or from the existing
+buttons. The code lives [on GitHub](https://github.com/mark-styx/gate-controller/tree/master).
+
+<img alt="Wiring" src="/images/pi-gate/pi-gate.jpeg" />
+<img alt="Apple Shortcut" src="/images/pi-gate/pi-gate2.jpeg" />
+<img alt="Apple Shortcut detail" src="/images/pi-gate/pi-gate3.jpeg" />
+
+## Potential improvements
+
+- Move dedup logic into each service. Each one should know what a false positive looks like.
+  The button-sense process should ignore obvious noise. The door controller should handle
+  conflicting messages from API + watcher safely.
+- Use the message queue to send signals straight from button watcher → door controller (the
+  above is a prerequisite).
+- Tighten the relay activation timing. The current pause is conservative; the pulse is
+  probably longer than necessary.
+- Give the Pi a static IP. (I know, I know.)
+- Add the obstruction sensors and logic. Could be CV — this door swings outward, so the
+  obstruction space is bigger than a normal garage door.
+- Add a rain/water sensor. The door swings outward; in heavy rain, water pools on top and
+  drains *into* the garage. If it's raining, the door should hold a slope that drains it
+  outward.

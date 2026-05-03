@@ -1,0 +1,32 @@
+# Old Next.js route shapes (chronark template) → projects index
+/projects/access            /projects                    301
+/projects/chronark.com      /projects                    301
+/projects/envshare          /projects                    301
+/projects/qstash            /projects                    301
+/projects/terraform-provider-vercel /projects            301
+/projects/unkey             /projects                    301
+/projects/upstash-cli       /projects                    301
+/projects/upstash-core-analytics /projects               301
+/projects/upstash-edge-flags /projects                   301
+/projects/upstash-kafka     /projects                    301
+/projects/upstash-qstash-sdk /projects                   301
+/projects/upstash-ratelimit /projects                    301
+/projects/upstash-ratelimit-analytics /projects          301
+/projects/upstash-react-ui  /projects                    301
+/projects/upstash-redis     /projects                    301
+/projects/upstash-web-analytics /projects                301
+/projects/zod-bird          /projects                    301
+
+# Slug renames
+/projects/gate              /projects/pi-gate            301
+/projects/diy-planter       /projects/diy-cedar-planter  301
+
+# Old API endpoint (Upstash pageview counter, removed)
+/api/incr                   /                            410
+
+# gas-reviews.com cross-domain consolidation
+# Cloudflare Pages handles cross-host redirects when both hostnames resolve
+# to the same Pages project. Add gas-reviews.com as a custom domain on the
+# same Pages project, then these rules apply.
+https://gas-reviews.com/*           https://glue-it-and-screw-it.com/reviews/:splat       301
+https://www.gas-reviews.com/*       https://glue-it-and-screw-it.com/reviews/:splat       301

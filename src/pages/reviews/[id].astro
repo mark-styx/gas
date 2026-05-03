@@ -1,0 +1,77 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "~/layouts/Base.astro";
+import ReviewBlock from "~/components/ReviewBlock.astro";
+import ProsCons from "~/components/ProsCons.astro";
+import Disclosure from "~/components/Disclosure.astro";
+import AffiliateLink from "~/components/AffiliateLink.astro";
+import { affiliateUrl } from "~/data/affiliates";
+
+export async function getStaticPaths() {
+  const items = await getCollection("reviews", ({ data }) => !data.draft);
+  const sorted = items.sort((a, b) => +a.data.date - +b.data.date);
+  return sorted.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, revId: `REV-${String(i + 1).padStart(3, "0")}` },
+  }));
+}
+
+const { entry, revId } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+
+const ldJson = {
+  "@context": "https://schema.org",
+  "@type": "Review",
+  itemReviewed: {
+    "@type": "Product",
+    name: data.product,
+    brand: { "@type": "Brand", name: data.brand },
+    sku: data.asin,
+  },
+  reviewRating: {
+    "@type": "Rating",
+    ratingValue: data.rating,
+    bestRating: 5,
+    worstRating: 1,
+  },
+  name: data.title,
+  reviewBody: data.summary,
+  datePublished: data.date.toISOString(),
+  author: { "@type": "Organization", name: "Glue It & Screw It" },
+};
+---
+
+<Base title={data.title} description={data.summary} type="article" image={data.hero}>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ldJson)} />
+    <link rel="alternate" href={affiliateUrl(data.asin)} />
+  </Fragment>
+
+  <article class="max-w-5xl mx-auto px-5 py-10">
+    <a href="/reviews" class="font-mono text-[0.7rem] uppercase tracking-[0.15em] text-graphite-soft hover:text-ember">← Reviews index</a>
+    {data.hero && (
+      <figure class="mt-5">
+        <img src={data.hero} alt={data.heroAlt ?? data.title}
+             class="w-full max-h-[480px] object-cover border border-rule rounded-sm bg-paper-soft" />
+      </figure>
+    )}
+    <ReviewBlock
+      title={data.title}
+      id={revId}
+      brand={data.brand}
+      product={data.product}
+      asin={data.asin}
+      rating={data.rating}
+      priceTier={data.priceTier}
+      category={data.category}
+      lastChecked={data.lastChecked}
+    />
+    <p class="font-serif text-lg text-graphite leading-relaxed mt-4 max-w-[68ch]">{data.summary}</p>
+    <ProsCons pros={data.pros} cons={data.cons} />
+    <div class="prose-shop mt-6">
+      <Content components={{ AffiliateLink, Disclosure }} />
+    </div>
+    <Disclosure />
+  </article>
+</Base>

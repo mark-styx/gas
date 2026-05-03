@@ -1,33 +1,78 @@
-<div align="center">
-    <a href="https://chronark.com"><h1 align="center">chronark.com</h1></a>
-    
-My personal website, built with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), [Upstash](https://upstash.com?ref=chronark.com), [Contentlayer](https://www.contentlayer.dev/) and deployed to [Vercel](https://vercel.com/).
+# Glue It & Screw It
 
-</div>
+The site at [glue-it-and-screw-it.com](https://glue-it-and-screw-it.com).
+Honest woodworking projects, free PDF plans, and tool reviews.
 
-<br/>
+## Stack
 
+- [Astro](https://astro.build) (static-site generation, MDX)
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [Cloudflare Pages](https://pages.cloudflare.com) for hosting
+- [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) (cookieless)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/upstash/clone?demo-title=Next.js%20Portfolio%20with%20Pageview%20Counter&demo-description=Portfolio%20site%20with%20pageview%20counter%2C%20built%20with%20Next.js%2013%20App%20Router%2C%20Contentlayer%2C%20and%20Upstash%20Redis.&demo-url=https%3A%2F%2Fchronark.com%2F&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F1DA8n5a6WaP9p1FXf9LmUY%2Fc6264fa2732355787bf657df92dda8a1%2FCleanShot_2023-04-17_at_14.17.37.png&project-name=Next.js%20Portfolio%20with%20Pageview%20Counter&repository-name=nextjs-portfolio-pageview-counter&repository-url=https%3A%2F%2Fgithub.com%2Fchronark%2Fchronark.com&from=templates&integration-ids=oac_V3R1GIpkoJorr6fqyiwdhl17)
+No backend, no Redis, no edge functions. Static HTML, deployed on push.
 
-## Running Locally
+## Local development
 
-
-```sh-session
-git clone https://github.com/chronark/chronark.com.git
-cd chronark.com
-```
-
-
-Create a `.env` file similar to [`.env.example`](https://github.com/chronark/chronark.com/blob/main/.env.example).
-
-Then install dependencies and run the development server:
-```sh-session
+```sh
 pnpm install
-pnpm dev
+pnpm dev          # http://localhost:4321
+pnpm build        # production build → dist/
+pnpm preview      # serve the production build locally
+pnpm check        # typecheck Astro components
 ```
 
+## Project layout
 
-## Cloning / Forking
+```
+src/
+  content/
+    projects/   # build logs (MDX)
+    reviews/    # tool / product reviews (MDX)
+    plans/      # downloadable PDF plan listings (MDX)
+  components/   # Astro components (TitleBlock, ReviewBlock, …)
+  data/
+    affiliates.ts   # ASIN-keyed product registry; only place that knows the affiliate tag
+  layouts/
+  pages/        # routes
+  styles/
+public/
+  images/       # photos referenced from MDX
+  plans/        # PDFs
+  _headers      # Cloudflare Pages security + caching
+  _redirects    # 301s, including gas-reviews.com cross-host
+```
 
-Please remove all of my personal information (projects, images, etc.) before deploying your own version of this site.
+## Adding content
+
+### A new project
+
+1. Create `src/content/projects/<slug>.mdx`.
+2. Front-matter must satisfy the `projects` schema in `src/content.config.ts`
+   (title, description, date, plus optional difficulty/timeHours/estCost/etc.).
+3. Set `draft: true` until you're done. Drafts are excluded from the index, sitemap, and RSS.
+
+### A new review
+
+1. Create `src/content/reviews/<slug>.mdx` (use `_template.mdx` as a starting point).
+2. Required fields include `asin` (10 chars, A–Z/0–9). Add the product to
+   `src/data/affiliates.ts` first; the schema will reject unknown ASINs at build time.
+
+### Affiliate links
+
+In MDX, write:
+
+```mdx
+import AffiliateLink from "~/components/AffiliateLink.astro";
+
+<AffiliateLink asin="B00540JS7C" label="DeWalt sliding miter saw" />
+```
+
+The URL and tag are built in one place. Never paste a raw Amazon URL —
+that bypasses the registry.
+
+## Deploying
+
+Cloudflare Pages, build command `pnpm build`, output directory `dist`.
+That's it. Push to `main` triggers production deploy; PR pushes get
+preview URLs.
